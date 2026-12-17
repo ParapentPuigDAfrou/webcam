@@ -125,9 +125,7 @@ function toggleFullScreen() {
 
 async function carregarDades() {
   try {
-    const img = document.getElementById("webcam-img");
-    img.src = "webcam.jpg?t=" + Date.now();
-
+    
     const res = await fetch("dades.json?t=" + Date.now());
     if (!res.ok) throw new Error("Sense dades.json");
     const d = await res.json();
