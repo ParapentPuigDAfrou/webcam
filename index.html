@@ -123,6 +123,82 @@ function toggleFullScreen() {
   }
 }
 
+function analitzarVol(vent, rafega, dir) {
+  const card = document.getElementById("flight-card");
+  const statusEl = document.getElementById("flight-status");
+  const descEl = document.getElementById("flight-desc");
+  const iconEl = document.getElementById("flight-icon");
+
+  if (vent === null || vent === undefined || dir === null || dir === undefined) {
+    statusEl.textContent = "Sense dades de vent";
+    descEl.textContent = "Esperant lectura del sensor";
+    return;
+  }
+
+  const diffRafega = (rafega !== null && rafega !== undefined) ? (rafega - vent) : 0;
+  const esSectorBo = (dir >= 110 && dir <= 200);      // ESE - SE - S - SSO
+  const esSectorSO = (dir > 200 && dir <= 245);       // SO (només fluix)
+  const esVentCuaOCreuat = !esSectorBo && !esSectorSO; // N, NE, E, O, NO
+
+  let estat = "";
+  let detall = "";
+  let color = "#64748b";
+  let icona = "🪂";
+
+  // 1. Condicions perilloses / Dolentes
+  if (vent > 28 || rafega > 32 || (esVentCuaOCreuat && vent > 6) || (esSectorSO && vent > 10)) {
+    estat = "DOLENTES · VOL DESACONSELLAT";
+    color = "#ef4444";
+    icona = "⛔";
+    if (esVentCuaOCreuat && vent > 6) detall = "Vent creuat o de cua (" + degToCardinal(dir) + " a " + vent + " km/h).";
+    else if (esSectorSO && vent > 10) detall = "Massa intensitat de SO (" + vent + " km/h, màxim 10 km/h).";
+    else detall = "Intensitat o ràfega excessiva (" + vent + " / " + rafega + " km/h).";
+  }
+  // 2. Fortes (en sector bo però al límit)
+  else if (esSectorBo && vent > 22 && vent <= 28) {
+    estat = "FORTES";
+    color = "#f97316";
+    icona = "⚠️";
+    detall = "Vent fort de " + degToCardinal(dir) + " (" + vent + " km/h). Només pilots experts.";
+  }
+  // 3. Inestables / Ratxejat (sector bo però amb ràfegues notables)
+  else if (esSectorBo && (rafega > 25 || diffRafega > 9)) {
+    estat = "INESTABLES (Ratxejat)";
+    color = "#f59e0b";
+    icona = "〰️";
+    detall = "Direcció bona (" + degToCardinal(dir) + "), però amb ràfegues de fins a " + rafega + " km/h.";
+  }
+  // 4. Bones / Ideals (10 a 22 km/h de SE-S i laminar)
+  else if (esSectorBo && vent >= 10 && vent <= 22) {
+    estat = "BONES · CONDICIONS IDEALS";
+    color = "#22c55e";
+    icona = "🟢";
+    detall = "Entrada perfecta de " + degToCardinal(dir) + " (" + vent + " km/h) i flux laminar.";
+  }
+    // 5. Molt fluix (< 10 km/h): Pollastrada assegurada!
+  else if (vent < 10) {
+    estat = "VOLABLE · POLLASTRADA ASSEGURADA 🍗";
+    color = "#38bdf8";
+    icona = "🍗";
+    if (vent === 0) detall = "Calma xixa (0 km/h). Prepara les cames per córrer i directe a l'aterratge!";
+    else if (esSectorSO) detall = "SO molt fluix (" + vent + " km/h). Volable, però planeig directe cap avall.";
+    else detall = "Només " + vent + " km/h de " + degToCardinal(dir) + ". Descens garantit sense fer cua!";
+  }
+  // 6. Resta de casos (per seguretat)
+  else {
+    estat = "ESTABLES";
+    color = "#4ade80";
+    icona = "✅";
+    detall = "Condicions suaus de " + degToCardinal(dir) + " (" + vent + " km/h).";
+  }
+
+  card.style.borderLeftColor = color;
+  statusEl.style.color = color;
+  statusEl.textContent = estat;
+  descEl.textContent = detall;
+  iconEl.textContent = icona;
+}
+
 async function carregarDades() {
   try {
     
