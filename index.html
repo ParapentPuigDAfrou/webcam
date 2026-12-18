@@ -57,6 +57,14 @@
       allowfullscreen>
     </iframe>
   </div>
+  <div class="card" id="flight-card" style="display:flex; justify-content:space-between; align-items:center; border-left: 6px solid #64748b; padding: 12px 16px;">
+  <div>
+    <div style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">Anàlisi Condicions de Vol · Puig d'Afrou</div>
+    <div id="flight-status" style="font-size:1.25rem; font-weight:800; margin-top:2px;">Analitzant dades...</div>
+    <div id="flight-desc" style="font-size:0.82rem; color:var(--muted); margin-top:2px;">Esperant lectura de vent i direcció</div>
+  </div>
+  <div id="flight-icon" style="font-size:1.8rem;">🪂</div>
+</div>
 <div class="grid">
   <div class="stat">
     <div class="stat-label">Vent Mitjà</div>
@@ -189,6 +197,58 @@ function analitzarVol(vent, rafega, dir) {
     estat = "ESTABLES";
     color = "#4ade80";
     icona = "✅";
+    detall = "Condicions suaus de " + degToCardinal(dir) + " (" + vent + " km/h).";
+  }
+
+  card.style.borderLeftColor = color;
+  statusEl.style.color = color;
+  statusEl.textContent = estat;
+  descEl.textContent = detall;
+  iconEl.textContent = icona;
+}
+
+  function analitzarVol(vent, rafega, dir) {
+  const card = document.getElementById("flight-card");
+  const statusEl = document.getElementById("flight-status");
+  const descEl = document.getElementById("flight-desc");
+  const iconEl = document.getElementById("flight-icon");
+
+  if (!card || vent === null || vent === undefined || dir === null || dir === undefined) return;
+
+  const diffRafega = (rafega !== null && rafega !== undefined) ? (rafega - vent) : 0;
+  const esSectorBo = (dir >= 110 && dir <= 200);
+  const esSectorSO = (dir > 200 && dir <= 245);
+  const esVentCuaOCreuat = !esSectorBo && !esSectorSO;
+
+  let estat = "", detall = "", color = "#64748b", icona = "🪂";
+
+  if (vent > 28 || rafega > 32 || (esVentCuaOCreuat && vent >= 10) || (esSectorSO && vent > 10)) {
+    estat = "DOLENTES · VOL DESACONSELLAT";
+    color = "#ef4444"; icona = "⛔";
+    if (esVentCuaOCreuat && vent >= 10) detall = "Vent creuat o de cua (" + degToCardinal(dir) + " a " + vent + " km/h).";
+    else if (esSectorSO && vent > 10) detall = "Massa intensitat de SO (" + vent + " km/h, màxim 10 km/h).";
+    else detall = "Intensitat o ràfega excessiva (" + vent + " / " + rafega + " km/h).";
+  } else if (esSectorBo && vent > 22 && vent <= 28) {
+    estat = "FORTES";
+    color = "#f97316"; icona = "⚠️";
+    detall = "Vent fort de " + degToCardinal(dir) + " (" + vent + " km/h). Només pilots experts.";
+  } else if (esSectorBo && (rafega > 25 || diffRafega > 9)) {
+    estat = "INESTABLES (Ratxejat)";
+    color = "#f59e0b"; icona = "〰️";
+    detall = "Direcció bona (" + degToCardinal(dir) + "), però amb ràfegues de fins a " + rafega + " km/h.";
+  } else if (esSectorBo && vent >= 10 && vent <= 22) {
+    estat = "BONES · CONDICIONS IDEALS";
+    color = "#22c55e"; icona = "🟢";
+    detall = "Entrada perfecta de " + degToCardinal(dir) + " (" + vent + " km/h) i flux laminar.";
+  } else if (vent < 10) {
+    estat = "VOLABLE · POLLASTRADA ASSEGURADA 🍗";
+    color = "#38bdf8"; icona = "🍗";
+    if (vent === 0) detall = "Calma xixa (0 km/h). Prepara les cames per córrer i directe a l'aterratge!";
+    else if (esSectorSO) detall = "SO molt fluix (" + vent + " km/h). Volable, però planeig directe cap avall.";
+    else detall = "Només " + vent + " km/h de " + degToCardinal(dir) + ". Descens garantit sense fer cua!";
+  } else {
+    estat = "ESTABLES";
+    color = "#4ade80"; icona = "✅";
     detall = "Condicions suaus de " + degToCardinal(dir) + " (" + vent + " km/h).";
   }
 
