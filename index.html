@@ -141,6 +141,7 @@ function analitzarVol(vent, rafega, dir) {
     statusEl.textContent = "Sense dades de vent";
     descEl.textContent = "Esperant lectura del sensor";
     return;
+ }   
   const ara = new Date();
   const hora = ara.getHours() + (ara.getMinutes() / 60);
   const mes = ara.getMonth() + 1; // 1 = Gener ... 12 = Desembre
