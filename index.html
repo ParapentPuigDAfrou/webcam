@@ -141,6 +141,20 @@ function analitzarVol(vent, rafega, dir) {
     statusEl.textContent = "Sense dades de vent";
     descEl.textContent = "Esperant lectura del sensor";
     return;
+  const ara = new Date();
+  const hora = ara.getHours() + (ara.getMinutes() / 60);
+  const mes = ara.getMonth() + 1; // 1 = Gener ... 12 = Desembre
+  const esEstiu = (mes >= 4 && mes <= 9);
+  const horaPosta = esEstiu ? 21.25 : 17.75; // 21:15 a l'estiu, 17:45 a l'hivern
+  const horaSortida = esEstiu ? 6.5 : 7.75;  // 06:30 a l'estiu, 07:45 a l'hivern
+
+  if (hora >= horaPosta || hora < horaSortida) {
+    card.style.borderLeftColor = "#818cf8";
+    statusEl.style.color = "#818cf8";
+    statusEl.textContent = "VOL APTE PER A MUSSOLS, ÒLIBES I RATPENATS 🦉";
+    descEl.textContent = "De nit s'han acabat els vols humans (vent actual: " + vent + " km/h de " + degToCardinal(dir) + ").";
+    iconEl.textContent = "🦉";
+    return;
   }
 
   const diffRafega = (rafega !== null && rafega !== undefined) ? (rafega - vent) : 0;
@@ -153,12 +167,19 @@ function analitzarVol(vent, rafega, dir) {
   let color = "#64748b";
   let icona = "🪂";
 
-  // 1. Condicions perilloses / Dolentes
-  if (vent > 28 || rafega > 32 || (esVentCuaOCreuat && vent > 6) || (esSectorSO && vent > 10)) {
+  // 0. Vent extrem (>= 38 km/h): Només aus rapinyaires!
+  if (vent >= 38 || rafega >= 45) {
+    estat = "VOL TOTALMENT DESACONSELLAT · NOMÉS ÀLIGUES, FALCONS I XORIGUERS 🦅";
+    color = "#dc2626";
+    icona = "🦅";
+    detall = "Vendaval de " + vent + " km/h (ràfegues de " + rafega + " km/h). Guarda la vela al maleter!";
+  }
+  // 1. Condicions perilloses / Dolentes (28-37 km/h o vent creuat/cua)
+  else if (vent > 28 || rafega > 32 || (esVentCuaOCreuat && vent >= 10) || (esSectorSO && vent > 10)) {
     estat = "DOLENTES · VOL DESACONSELLAT";
     color = "#ef4444";
     icona = "⛔";
-    if (esVentCuaOCreuat && vent > 6) detall = "Vent creuat o de cua (" + degToCardinal(dir) + " a " + vent + " km/h).";
+    if (esVentCuaOCreuat && vent >= 10) detall = "Vent creuat o de cua (" + degToCardinal(dir) + " a " + vent + " km/h).";
     else if (esSectorSO && vent > 10) detall = "Massa intensitat de SO (" + vent + " km/h, màxim 10 km/h).";
     else detall = "Intensitat o ràfega excessiva (" + vent + " / " + rafega + " km/h).";
   }
