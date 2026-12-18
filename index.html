@@ -122,32 +122,21 @@ function degToCardinal(deg) {
   return dirs.at(Math.round(deg / 22.5) % 16);
 }
 
-function toggleFullScreen() {
-  const el = document.getElementById("cam-container");
-  if (!document.fullscreenElement) {
-    el.requestFullscreen().catch(function() {});
-  } else {
-    document.exitFullscreen();
-  }
-}
-
 function analitzarVol(vent, rafega, dir) {
   const card = document.getElementById("flight-card");
   const statusEl = document.getElementById("flight-status");
   const descEl = document.getElementById("flight-desc");
   const iconEl = document.getElementById("flight-icon");
 
-  if (vent === null || vent === undefined || dir === null || dir === undefined) {
-    statusEl.textContent = "Sense dades de vent";
-    descEl.textContent = "Esperant lectura del sensor";
-    return;
- }   
+  if (!card || vent === null || vent === undefined || dir === null || dir === undefined) return;
+
+  // 1. Comprovació nocturna
   const ara = new Date();
   const hora = ara.getHours() + (ara.getMinutes() / 60);
-  const mes = ara.getMonth() + 1; // 1 = Gener ... 12 = Desembre
+  const mes = ara.getMonth() + 1;
   const esEstiu = (mes >= 4 && mes <= 9);
-  const horaPosta = esEstiu ? 21.25 : 17.75; // 21:15 a l'estiu, 17:45 a l'hivern
-  const horaSortida = esEstiu ? 6.5 : 7.75;  // 06:30 a l'estiu, 07:45 a l'hivern
+  const horaPosta = esEstiu ? 21.25 : 17.75;
+  const horaSortida = esEstiu ? 6.5 : 7.75;
 
   if (hora >= horaPosta || hora < horaSortida) {
     card.style.borderLeftColor = "#818cf8";
@@ -158,85 +147,7 @@ function analitzarVol(vent, rafega, dir) {
     return;
   }
 
-  const diffRafega = (rafega !== null && rafega !== undefined) ? (rafega - vent) : 0;
-  const esSectorBo = (dir >= 110 && dir <= 200);      // ESE - SE - S - SSO
-  const esSectorSO = (dir > 200 && dir <= 245);       // SO (només fluix)
-  const esVentCuaOCreuat = !esSectorBo && !esSectorSO; // N, NE, E, O, NO
-
-  let estat = "";
-  let detall = "";
-  let color = "#64748b";
-  let icona = "🪂";
-
-  // 0. Vent extrem (>= 38 km/h): Només aus rapinyaires!
-  if (vent >= 38 || rafega >= 45) {
-    estat = "VOL TOTALMENT DESACONSELLAT · NOMÉS ÀLIGUES, FALCONS I XORIGUERS 🦅";
-    color = "#dc2626";
-    icona = "🦅";
-    detall = "Vendaval de " + vent + " km/h (ràfegues de " + rafega + " km/h). Guarda la vela al maleter!";
-  }
-  // 1. Condicions perilloses / Dolentes (28-37 km/h o vent creuat/cua)
-  else if (vent > 28 || rafega > 32 || (esVentCuaOCreuat && vent >= 10) || (esSectorSO && vent > 10)) {
-    estat = "DOLENTES · VOL DESACONSELLAT";
-    color = "#ef4444";
-    icona = "⛔";
-    if (esVentCuaOCreuat && vent >= 10) detall = "Vent creuat o de cua (" + degToCardinal(dir) + " a " + vent + " km/h).";
-    else if (esSectorSO && vent > 10) detall = "Massa intensitat de SO (" + vent + " km/h, màxim 10 km/h).";
-    else detall = "Intensitat o ràfega excessiva (" + vent + " / " + rafega + " km/h).";
-  }
-  // 2. Fortes (en sector bo però al límit)
-  else if (esSectorBo && vent > 22 && vent <= 28) {
-    estat = "FORTES";
-    color = "#f97316";
-    icona = "⚠️";
-    detall = "Vent fort de " + degToCardinal(dir) + " (" + vent + " km/h). Només pilots experts.";
-  }
-  // 3. Inestables / Ratxejat (sector bo però amb ràfegues notables)
-  else if (esSectorBo && (rafega > 25 || diffRafega > 9)) {
-    estat = "INESTABLES (Ratxejat)";
-    color = "#f59e0b";
-    icona = "〰️";
-    detall = "Direcció bona (" + degToCardinal(dir) + "), però amb ràfegues de fins a " + rafega + " km/h.";
-  }
-  // 4. Bones / Ideals (10 a 22 km/h de SE-S i laminar)
-  else if (esSectorBo && vent >= 10 && vent <= 22) {
-    estat = "BONES · CONDICIONS IDEALS";
-    color = "#22c55e";
-    icona = "🟢";
-    detall = "Entrada perfecta de " + degToCardinal(dir) + " (" + vent + " km/h) i flux laminar.";
-  }
-    // 5. Molt fluix (< 10 km/h): Pollastrada assegurada!
-  else if (vent < 10) {
-    estat = "VOLABLE · POLLASTRADA ASSEGURADA 🍗";
-    color = "#38bdf8";
-    icona = "🍗";
-    if (vent === 0) detall = "Calma xixa (0 km/h). Prepara les cames per córrer i directe a l'aterratge!";
-    else if (esSectorSO) detall = "SO molt fluix (" + vent + " km/h). Volable, però planeig directe cap avall.";
-    else detall = "Només " + vent + " km/h de " + degToCardinal(dir) + ". Descens garantit sense fer cua!";
-  }
-  // 6. Resta de casos (per seguretat)
-  else {
-    estat = "ESTABLES";
-    color = "#4ade80";
-    icona = "✅";
-    detall = "Condicions suaus de " + degToCardinal(dir) + " (" + vent + " km/h).";
-  }
-
-  card.style.borderLeftColor = color;
-  statusEl.style.color = color;
-  statusEl.textContent = estat;
-  descEl.textContent = detall;
-  iconEl.textContent = icona;
-}
-
-  function analitzarVol(vent, rafega, dir) {
-  const card = document.getElementById("flight-card");
-  const statusEl = document.getElementById("flight-status");
-  const descEl = document.getElementById("flight-desc");
-  const iconEl = document.getElementById("flight-icon");
-
-  if (!card || vent === null || vent === undefined || dir === null || dir === undefined) return;
-
+  // 2. Anàlisi diürna
   const diffRafega = (rafega !== null && rafega !== undefined) ? (rafega - vent) : 0;
   const esSectorBo = (dir >= 110 && dir <= 200);
   const esSectorSO = (dir > 200 && dir <= 245);
@@ -244,7 +155,11 @@ function analitzarVol(vent, rafega, dir) {
 
   let estat = "", detall = "", color = "#64748b", icona = "🪂";
 
-  if (vent > 28 || rafega > 32 || (esVentCuaOCreuat && vent >= 10) || (esSectorSO && vent > 10)) {
+  if (vent >= 38 || rafega >= 45) {
+    estat = "VOL TOTALMENT DESACONSELLAT · NOMÉS ÀLIGUES, FALCONS I XORIGUERS 🦅";
+    color = "#dc2626"; icona = "🦅";
+    detall = "Vendaval de " + vent + " km/h (ràfegues de " + rafega + " km/h). Guarda la vela al maleter!";
+  } else if (vent > 28 || rafega > 32 || (esVentCuaOCreuat && vent >= 10) || (esSectorSO && vent > 10)) {
     estat = "DOLENTES · VOL DESACONSELLAT";
     color = "#ef4444"; icona = "⛔";
     if (esVentCuaOCreuat && vent >= 10) detall = "Vent creuat o de cua (" + degToCardinal(dir) + " a " + vent + " km/h).";
@@ -283,7 +198,6 @@ function analitzarVol(vent, rafega, dir) {
 
 async function carregarDades() {
   try {
-    
     const res = await fetch("dades.json?t=" + Date.now());
     if (!res.ok) throw new Error("Sense dades.json");
     const d = await res.json();
@@ -299,8 +213,9 @@ async function carregarDades() {
     document.getElementById("val-temp").textContent = (d.temp ?? "--") + " °C";
     document.getElementById("val-press").textContent = "Pressió: " + (d.press ?? "--") + " hPa";
     document.getElementById("val-hum").textContent = (d.hum ?? "--") + " %";
+
     analitzarVol(d.vent, d.rafega, d.dir);
-    
+
     const alertBox = document.getElementById("adf-alert");
     const adfSub = document.getElementById("val-adf-status");
     if (d.hum <= 30 || (d.temp >= 30 && d.vent >= 30)) {
