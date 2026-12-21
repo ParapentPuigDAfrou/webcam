@@ -128,7 +128,7 @@ function degToCardinal(deg) {
   return dirs.at(Math.round(deg / 22.5) % 16);
 }
 
-function analitzarVol(vent, rafega, dir) {
+function analitzarVol(vent, rafega, dir, pluja, plujaRecent) {
   const card = document.getElementById("flight-card");
   const statusEl = document.getElementById("flight-status");
   const descEl = document.getElementById("flight-desc");
