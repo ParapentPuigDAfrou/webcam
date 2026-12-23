@@ -192,13 +192,25 @@ function analitzarVol(vent, rafega, dir, pluja, plujaRecent, solar) {
     estat = "BONES · CONDICIONS IDEALS";
     color = "#22c55e"; icona = "🟢";
     detall = "Entrada perfecta de " + degToCardinal(dir) + " (" + vent + " km/h) i flux laminar.";
-  } else if (vent < 10) {
-    estat = "VOLABLE · POLLASTRADA ASSEGURADA 🍗";
-    color = "#38bdf8"; icona = "🍗";
-    if (vent === 0) detall = "Calma xixa (0 km/h). Prepara les cames per córrer i directe a l'aterratge!";
-    else if (esSectorSO) detall = "SO molt fluix (" + vent + " km/h). Volable, però planeig directe cap avall.";
-    else detall = "Només " + vent + " km/h de " + degToCardinal(dir) + ". Descens garantit sense fer cua!";
-  } else {
+  } 1. 
+else if (vent < 10) {
+    const esHoraTermica = (hora >= 11.0 && hora <= 16.5);
+    const faSol = (solar >= 20);
+    const orientacioVessant = (dir >= 85 && dir <= 245);
+
+    if (esHoraTermica && faSol && orientacioVessant) {
+      estat = "TÈRMICA SUAU · VOLABLE PER AGUANTAR-SE ☀️🦅";
+      color = "#34d399";
+      icona = "☀️";
+      detall = "Vent base fluix (" + vent + " km/h), però el sol (" + solar + " klux) activa tèrmica de vessant!";
+    } else {
+      estat = "VOLABLE · POLLASTRADA ASSEGURADA 🍗";
+      color = "#38bdf8";
+      icona = "🍗";
+      if (vent === 0) detall = "Calma xixa (0 km/h) sense tèrmica activa. Prepara les cames i directe avall!";
+      else if (esSectorSO) detall = "SO molt fluix (" + vent + " km/h). Volable, però planeig directe cap avall.";
+      else detall = "Només " + vent + " km/h de " + degToCardinal(dir) + ". Descens garantit sense fer cua!";
+    }
     estat = "ESTABLES";
     color = "#4ade80"; icona = "✅";
 detall = "Condicions suaus de " + degToCardinal(dir) + " (" + vent + " km/h).";
