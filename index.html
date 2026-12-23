@@ -195,7 +195,7 @@ function analitzarVol(vent, rafega, dir, pluja, plujaRecent, solar) {
     color = "#22c55e"; icona = "🟢";
     detall = "Entrada perfecta de " + degToCardinal(dir) + " (" + vent + " km/h) i flux laminar.";
   } else if (vent < 10) {
-    cconst esHoraTermica = (hora >= 11.0 && hora <= 15.5); // Al hivern a les 15:30 ja baixa el sol
+    const esHoraTermica = (hora >= 11.0 && hora <= 15.5); // Al hivern a les 15:30 ja baixa el sol
     const faSol = (solar >= 15000); // >= 15.000 indica sol directe escalfant el vessant
     const orientacioVessant = (dir >= 85 && dir <= 245);
 
