@@ -128,7 +128,7 @@ function degToCardinal(deg) {
   return dirs.at(Math.round(deg / 22.5) % 16);
 }
 
-function analitzarVol(vent, rafega, dir, pluja, plujaRecent) {
+function analitzarVol(vent, rafega, dir, pluja, plujaRecent, solar) {
   const card = document.getElementById("flight-card");
   const statusEl = document.getElementById("flight-status");
   const descEl = document.getElementById("flight-desc");
@@ -255,7 +255,7 @@ async function carregarDades() {
         }
       }
     }
-    analitzarVol(d.vent, d.rafega, d.dir, pluja, plujaRecent);
+    analitzarVol(d.vent, d.rafega, d.dir, pluja, plujaRecent, d.solar ?? 0);
 
   } catch (e) {
     console.error("Error carregant dades:", e);
