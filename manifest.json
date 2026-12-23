@@ -10,9 +10,10 @@
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "https://flaticon.com",
+      "src": "/webcam/logoapp.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
