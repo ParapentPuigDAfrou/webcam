@@ -134,10 +134,10 @@ function analitzarVol(vent, rafega, dir, pluja, plujaRecent, solar) {
   const descEl = document.getElementById("flight-desc");
   const iconEl = document.getElementById("flight-icon");
 
-   // 1. Filtre de seguretat (sempre el primer)
+  // 1. Filtre de seguretat (sempre el primer)
   if (!card || vent === null || vent === undefined || dir === null || dir === undefined) return;
 
-       // 2. Comprovació nocturna
+  // 2. Comprovació nocturna
   const ara = new Date();
   const hora = ara.getHours() + (ara.getMinutes() / 60);
   const mes = ara.getMonth() + 1;
@@ -153,7 +153,8 @@ function analitzarVol(vent, rafega, dir, pluja, plujaRecent, solar) {
     iconEl.textContent = "🦉";
     return;
   }
-// 3. Comprovació de pluja activa (o acumulació recent)
+
+  // 3. Comprovació de pluja activa (o acumulació recent)
   if (plujaRecent || (pluja > 0 && vent < 5)) {
     card.style.borderLeftColor = "#0ea5e9";
     statusEl.style.color = "#38bdf8";
@@ -162,6 +163,7 @@ function analitzarVol(vent, rafega, dir, pluja, plujaRecent, solar) {
     iconEl.textContent = "🦆";
     return;
   }
+
   // 4. Anàlisi diürna
   const diffRafega = (rafega !== null && rafega !== undefined) ? (rafega - vent) : 0;
   const esSectorBo = (dir >= 110 && dir <= 200);
@@ -192,12 +194,11 @@ function analitzarVol(vent, rafega, dir, pluja, plujaRecent, solar) {
     estat = "BONES · CONDICIONS IDEALS";
     color = "#22c55e"; icona = "🟢";
     detall = "Entrada perfecta de " + degToCardinal(dir) + " (" + vent + " km/h) i flux laminar.";
-  } 
-else if (vent < 10) {
+  } else if (vent < 10) {
     const esHoraTermica = (hora >= 11.0 && hora <= 16.5);
     const faSol = (solar >= 20);
     const orientacioVessant = (dir >= 85 && dir <= 245);
-    }
+
     if (esHoraTermica && faSol && orientacioVessant) {
       estat = "TÈRMICA SUAU · VOLABLE PER AGUANTAR-SE ☀️🦅";
       color = "#34d399";
@@ -211,15 +212,17 @@ else if (vent < 10) {
       else if (esSectorSO) detall = "SO molt fluix (" + vent + " km/h). Volable, però planeig directe cap avall.";
       else detall = "Només " + vent + " km/h de " + degToCardinal(dir) + ". Descens garantit sense fer cua!";
     }
-    else estat = "ESTABLES";
+  } else {
+    estat = "ESTABLES";
     color = "#4ade80"; icona = "✅";
-detall = "Condicions suaus de " + degToCardinal(dir) + " (" + vent + " km/h).";
-}
-card.style.borderLeftColor = color;
-statusEl.style.color = color;
-statusEl.textContent = estat;
-descEl.textContent = detall;
-iconEl.textContent = icona;
+    detall = "Condicions suaus de " + degToCardinal(dir) + " (" + vent + " km/h).";
+  }
+
+  card.style.borderLeftColor = color;
+  statusEl.style.color = color;
+  statusEl.textContent = estat;
+  descEl.textContent = detall;
+  iconEl.textContent = icona;
 }
 async function carregarDades() {
   try {
